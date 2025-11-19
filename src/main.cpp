@@ -16,6 +16,7 @@ BLEPentester* pentester = nullptr;
 AsyncWebServer server(80);
 bool webServerEnabled = false;
 String currentTargetAddress = "";
+bool russianLanguage = false;  // Язык интерфейса
 
 // Function declarations
 void handleSerialCommand();
@@ -36,6 +37,10 @@ void handleExploit(String args);
 void handleMonitor(String args);
 void handleCapture(String args);
 void setupWebServer();
+void handleLanguage(String args);
+void handleSafety(String args);
+void handleRate(String args);
+void handleExport(String args);
 
 // Command list
 Command commands[] = {
@@ -55,6 +60,10 @@ Command commands[] = {
     {"exploit", "Attempt known exploits", handleExploit},
     {"monitor", "Monitor device continuously", handleMonitor},
     {"capture", "Capture and replay packets", handleCapture},
+    {"lang", "Switch language [en|ru]", handleLanguage},
+    {"safety", "Enable/disable safety mode [on|off]", handleSafety},
+    {"rate", "Set rate limit (actions/minute)", handleRate},
+    {"export", "Export report [json|csv] [filename]", handleExport},
 };
 
 const int numCommands = sizeof(commands) / sizeof(commands[0]);
@@ -71,10 +80,11 @@ void setup() {
     // Print banner
     Serial.println();
     Serial.println("========================================");
-    Serial.println("   ESP32-S3 BLE Pentesting Tool v1.0");
-    Serial.println("        Security Testing Suite");
+    Serial.println("   ESP32-S3 BLE Pentesting Tool v2.0");
+    Serial.println("        Security Testing Suite 2025");
     Serial.println("========================================");
     Serial.println("Type 'help' for available commands");
+    Serial.println("Введите 'lang ru' для русского языка");
     Serial.println();
 
     // Initialize BLE Pentester
@@ -124,18 +134,52 @@ void handleSerialCommand() {
 }
 
 void printHelp() {
-    Serial.println("\n=== Available Commands ===\n");
-    for (int i = 0; i < numCommands; i++) {
-        Serial.printf("%-15s : %s\n", commands[i].name, commands[i].description);
+    if (russianLanguage) {
+        Serial.println("\n=== Доступные команды ===\n");
+        Serial.println("help            : Показать это сообщение");
+        Serial.println("scan            : Начать BLE сканирование [passive|active|aggressive]");
+        Serial.println("list            : Список обнаруженных устройств");
+        Serial.println("connect         : Подключиться к устройству по адресу");
+        Serial.println("disconnect      : Отключиться от текущего устройства");
+        Serial.println("enum            : Перечислить сервисы и характеристики");
+        Serial.println("fuzz            : Выполнить фаззинг тест");
+        Serial.println("analyze         : Комплексный анализ безопасности");
+        Serial.println("test            : Тест безопасности [auth|enc|pair]");
+        Serial.println("report          : Генерировать отчет об уязвимостях");
+        Serial.println("clear           : Очистить устройства или логи");
+        Serial.println("stats           : Показать статистику");
+        Serial.println("web             : Включить/выключить веб интерфейс");
+        Serial.println("exploit         : Попытаться эксплуатировать известные уязвимости");
+        Serial.println("monitor         : Непрерывный мониторинг устройства");
+        Serial.println("capture         : Захват и воспроизведение пакетов");
+        Serial.println("lang            : Изменить язык [en|ru]");
+        Serial.println("safety          : Режим безопасности [on|off]");
+        Serial.println("rate            : Установить ограничение скорости");
+        Serial.println("export          : Экспорт отчета [json|csv] [filename]");
+        Serial.println("\n=== Режимы атак ===");
+        Serial.println("- SERVICE_DISCOVERY   : Перечисление всех сервисов");
+        Serial.println("- CHARACTERISTIC_ENUM : Картирование характеристик");
+        Serial.println("- FUZZING            : Тестирование валидации");
+        Serial.println("- MITM_PREPARATION   : Подготовка MITM");
+        Serial.println("- DOS_FLOOD          : DoS тестирование");
+        Serial.println("- REPLAY_ATTACK      : Захват и replay пакетов");
+        Serial.println("- PAIRING_BYPASS     : Тест механизмов сопряжения");
+        Serial.println("\n© 2025 ESP32-S3 BLE Pentester v2.0 | Только для авторизованного тестирования");
+    } else {
+        Serial.println("\n=== Available Commands ===\n");
+        for (int i = 0; i < numCommands; i++) {
+            Serial.printf("%-15s : %s\n", commands[i].name, commands[i].description);
+        }
+        Serial.println("\n=== Attack Modes ===");
+        Serial.println("- SERVICE_DISCOVERY   : Enumerate all services");
+        Serial.println("- CHARACTERISTIC_ENUM : Map all characteristics");
+        Serial.println("- FUZZING            : Input validation testing");
+        Serial.println("- MITM_PREPARATION   : Prepare for man-in-the-middle");
+        Serial.println("- DOS_FLOOD          : Denial of service testing");
+        Serial.println("- REPLAY_ATTACK      : Capture and replay packets");
+        Serial.println("- PAIRING_BYPASS     : Test pairing mechanisms");
+        Serial.println("\n© 2025 ESP32-S3 BLE Pentester v2.0 | For authorized testing only");
     }
-    Serial.println("\n=== Attack Modes ===");
-    Serial.println("- SERVICE_DISCOVERY : Enumerate all services");
-    Serial.println("- CHARACTERISTIC_ENUM : Map all characteristics");
-    Serial.println("- FUZZING : Input validation testing");
-    Serial.println("- MITM_PREPARATION : Prepare for man-in-the-middle");
-    Serial.println("- DOS_FLOOD : Denial of service testing");
-    Serial.println("- REPLAY_ATTACK : Capture and replay packets");
-    Serial.println("- PAIRING_BYPASS : Test pairing mechanisms");
     Serial.println();
 }
 
@@ -447,4 +491,106 @@ void setupWebServer() {
     });
 
     server.begin();
+}
+
+void handleLanguage(String args) {
+    args.toLowerCase();
+
+    if (args == "ru") {
+        russianLanguage = true;
+        Serial.println("[ИНФО] Язык изменен на русский");
+        Serial.println("[ИНФО] Введите 'help' для списка команд");
+    } else if (args == "en") {
+        russianLanguage = false;
+        Serial.println("[INFO] Language changed to English");
+        Serial.println("[INFO] Type 'help' for command list");
+    } else {
+        if (russianLanguage) {
+            Serial.println("[ОШИБКА] Используйте: lang [en|ru]");
+        } else {
+            Serial.println("[ERROR] Usage: lang [en|ru]");
+        }
+    }
+}
+
+void handleSafety(String args) {
+    args.toLowerCase();
+
+    if (args == "on") {
+        pentester->enableSafetyMode(true);
+        if (russianLanguage) {
+            Serial.println("[ИНФО] Режим безопасности включен");
+            Serial.println("[ИНФО] Ограничение скорости: 60 действий/мин");
+        } else {
+            Serial.println("[INFO] Safety mode enabled");
+            Serial.println("[INFO] Rate limiting: 60 actions/min");
+        }
+    } else if (args == "off") {
+        pentester->enableSafetyMode(false);
+        if (russianLanguage) {
+            Serial.println("[ИНФО] Режим безопасности выключен");
+        } else {
+            Serial.println("[INFO] Safety mode disabled");
+        }
+    } else {
+        if (russianLanguage) {
+            Serial.println("[ОШИБКА] Используйте: safety [on|off]");
+        } else {
+            Serial.println("[ERROR] Usage: safety [on|off]");
+        }
+    }
+}
+
+void handleRate(String args) {
+    int limit = args.toInt();
+
+    if (limit > 0 && limit <= 300) {
+        pentester->setRateLimit(limit);
+        if (russianLanguage) {
+            Serial.println("[ИНФО] Ограничение установлено: " + String(limit) + " действий/мин");
+        } else {
+            Serial.println("[INFO] Rate limit set to " + String(limit) + " actions/min");
+        }
+    } else {
+        if (russianLanguage) {
+            Serial.println("[ОШИБКА] Укажите значение от 1 до 300");
+        } else {
+            Serial.println("[ERROR] Please specify a value between 1 and 300");
+        }
+    }
+}
+
+void handleExport(String args) {
+    int spaceIndex = args.indexOf(' ');
+    String format = args;
+    String filename = "report";
+
+    if (spaceIndex != -1) {
+        format = args.substring(0, spaceIndex);
+        filename = args.substring(spaceIndex + 1);
+    }
+
+    format.toLowerCase();
+
+    if (format == "json") {
+        pentester->exportToJSON(filename);
+        if (russianLanguage) {
+            Serial.println("[ИНФО] Отчет экспортирован в JSON: " + filename);
+        } else {
+            Serial.println("[INFO] Report exported to JSON: " + filename);
+        }
+    } else if (format == "csv") {
+        pentester->exportToCSV(filename);
+        if (russianLanguage) {
+            Serial.println("[ИНФО] Отчет экспортирован в CSV: " + filename);
+        } else {
+            Serial.println("[INFO] Report exported to CSV: " + filename);
+        }
+    } else {
+        if (russianLanguage) {
+            Serial.println("[ОШИБКА] Используйте: export [json|csv] [filename]");
+        } else {
+            Serial.println("[ERROR] Usage: export [json|csv] [filename]");
+        }
+    }
 }
